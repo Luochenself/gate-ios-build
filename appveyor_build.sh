@@ -10,7 +10,7 @@ for p in /Applications/Xcode-16.4.0.app /Applications/Xcode-16.4.app /Applicatio
   if [ -d "$p" ]; then XCODE_APP="$p"; break; fi
 done
 if [ -z "$XCODE_APP" ]; then
-  XCODE_APP="$(ls -d /Applications/Xcode*.app 2>/dev/null | head -n 1 || true)"
+  XCODE_APP="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1 || true)"
 fi
 if [ -n "$XCODE_APP" ]; then
   export DEVELOPER_DIR="$XCODE_APP/Contents/Developer"
