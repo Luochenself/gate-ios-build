@@ -3,14 +3,21 @@ set -euo pipefail
 
 echo "=== Runner ==="
 uname -a
-# AppVeyor macos-sequoia has Xcode 26.3 default and Xcode 16.4 installed.
-# Xcode 26.3's actool fails without a matching simulator runtime, so use Xcode 16.4.
-XCODE_APP="$(ls -d /Applications/Xcode-16.4*.app 2>/dev/null | head -n 1 || true)"
+echo "=== Available Xcode ==="
+ls -d /Applications/Xcode*.app 2>/dev/null || true
+XCODE_APP=""
+for p in /Applications/Xcode-16.4.0.app /Applications/Xcode-16.4.app /Applications/Xcode-15.2.app; do
+  if [ -d "$p" ]; then XCODE_APP="$p"; break; fi
+done
+if [ -z "$XCODE_APP" ]; then
+  XCODE_APP="$(ls -d /Applications/Xcode*.app 2>/dev/null | head -n 1 || true)"
+fi
 if [ -n "$XCODE_APP" ]; then
   export DEVELOPER_DIR="$XCODE_APP/Contents/Developer"
   echo "Using Xcode at: $XCODE_APP"
 fi
 xcodebuild -version
+xcrun simctl list runtimes || true
 
 xcodebuild \
   -project GateTrade.xcodeproj \
