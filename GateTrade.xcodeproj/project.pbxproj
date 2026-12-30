@@ -1,0 +1,315 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* GateTradeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* GateTradeApp.swift */; };
+		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* ContentView.swift */; };
+		A10000000000000000000003 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Theme.swift */; };
+		A10000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* Assets.xcassets */; };
+		A10000000000000000000005 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* KeychainStore.swift */; };
+		A10000000000000000000006 /* GatePrivateClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* GatePrivateClient.swift */; };
+		A10000000000000000000007 /* GatePriceWS.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* GatePriceWS.swift */; };
+		A10000000000000000000008 /* AccountMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* AccountMonitor.swift */; };
+		A10000000000000000000009 /* TradeExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* TradeExecutor.swift */; };
+		A1000000000000000000000E /* VelaChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* VelaChartView.swift */; };
+		A1000000000000000000000F /* TakeProfitStopLossSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* TakeProfitStopLossSheet.swift */; };
+		A10000000000000000000010 /* chart.html in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* chart.html */; };
+		A10000000000000000000011 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* AccountView.swift */; };
+		A10000000000000000000012 /* PositionHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* PositionHistoryView.swift */; };
+		A1000000000000000000000B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* SettingsView.swift */; };
+		A1000000000000000000000C /* TradingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* TradingSession.swift */; };
+		A1000000000000000000000D /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* Models.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A20000000000000000000001 /* GateTradeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateTradeApp.swift; sourceTree = "<group>"; };
+		A20000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A20000000000000000000003 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A20000000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A20000000000000000000005 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		A20000000000000000000006 /* GatePrivateClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatePrivateClient.swift; sourceTree = "<group>"; };
+		A20000000000000000000007 /* GatePriceWS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatePriceWS.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* AccountMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountMonitor.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* TradeExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeExecutor.swift; sourceTree = "<group>"; };
+		A2000000000000000000000F /* VelaChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VelaChartView.swift; sourceTree = "<group>"; };
+		A20000000000000000000010 /* TakeProfitStopLossSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TakeProfitStopLossSheet.swift; sourceTree = "<group>"; };
+		A20000000000000000000011 /* chart.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = ChartWeb/chart.html; sourceTree = "<group>"; };
+		A20000000000000000000012 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		A20000000000000000000013 /* PositionHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositionHistoryView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000C /* TradingSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradingSession.swift; sourceTree = "<group>"; };
+		A2000000000000000000000D /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		A2000000000000000000000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A30000000000000000000001 /* GateTrade.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GateTrade.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A40000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A50000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A50000000000000000000002 /* GateTrade */,
+				A50000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A50000000000000000000002 /* GateTrade */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000001 /* GateTradeApp.swift */,
+				A20000000000000000000002 /* ContentView.swift */,
+				A20000000000000000000003 /* Theme.swift */,
+				A2000000000000000000000D /* Models.swift */,
+				A20000000000000000000005 /* KeychainStore.swift */,
+				A20000000000000000000006 /* GatePrivateClient.swift */,
+				A20000000000000000000007 /* GatePriceWS.swift */,
+				A20000000000000000000008 /* AccountMonitor.swift */,
+				A20000000000000000000009 /* TradeExecutor.swift */,
+				A2000000000000000000000C /* TradingSession.swift */,
+				A2000000000000000000000F /* VelaChartView.swift */,
+				A20000000000000000000010 /* TakeProfitStopLossSheet.swift */,
+				A20000000000000000000012 /* AccountView.swift */,
+				A20000000000000000000013 /* PositionHistoryView.swift */,
+				A2000000000000000000000B /* SettingsView.swift */,
+				A20000000000000000000011 /* chart.html */,
+				A20000000000000000000004 /* Assets.xcassets */,
+				A2000000000000000000000E /* Info.plist */,
+			);
+			path = GateTrade;
+			sourceTree = "<group>";
+		};
+		A50000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A30000000000000000000001 /* GateTrade.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A60000000000000000000001 /* GateTrade */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A80000000000000000000003 /* Build configuration list for PBXNativeTarget "GateTrade" */;
+			buildPhases = (
+				A70000000000000000000001 /* Sources */,
+				A40000000000000000000001 /* Frameworks */,
+				A70000000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GateTrade;
+			productName = GateTrade;
+			productReference = A30000000000000000000001 /* GateTrade.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A90000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					A60000000000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = A80000000000000000000001 /* Build configuration list for PBXProject "GateTrade" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = A50000000000000000000001;
+			productRefGroup = A50000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A60000000000000000000001 /* GateTrade */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A70000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000004 /* Assets.xcassets in Resources */,
+				A10000000000000000000010 /* chart.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A70000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000001 /* GateTradeApp.swift in Sources */,
+				A10000000000000000000002 /* ContentView.swift in Sources */,
+				A10000000000000000000003 /* Theme.swift in Sources */,
+				A1000000000000000000000D /* Models.swift in Sources */,
+				A10000000000000000000005 /* KeychainStore.swift in Sources */,
+				A10000000000000000000006 /* GatePrivateClient.swift in Sources */,
+				A10000000000000000000007 /* GatePriceWS.swift in Sources */,
+				A10000000000000000000008 /* AccountMonitor.swift in Sources */,
+				A10000000000000000000009 /* TradeExecutor.swift in Sources */,
+				A1000000000000000000000C /* TradingSession.swift in Sources */,
+				A1000000000000000000000E /* VelaChartView.swift in Sources */,
+				A1000000000000000000000F /* TakeProfitStopLossSheet.swift in Sources */,
+				A10000000000000000000011 /* AccountView.swift in Sources */,
+				A10000000000000000000012 /* PositionHistoryView.swift in Sources */,
+				A1000000000000000000000B /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AB0000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AB0000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AB0000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GateTrade/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "搜狗输入法";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
+					UIInterfaceOrientationPortrait,
+					UIInterfaceOrientationLandscapeLeft,
+					UIInterfaceOrientationLandscapeRight,
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quant.gatetrade;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AB0000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GateTrade/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "搜狗输入法";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
+					UIInterfaceOrientationPortrait,
+					UIInterfaceOrientationLandscapeLeft,
+					UIInterfaceOrientationLandscapeRight,
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quant.gatetrade;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A80000000000000000000001 /* Build configuration list for PBXProject "GateTrade" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB0000000000000000000001 /* Debug */,
+				AB0000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A80000000000000000000003 /* Build configuration list for PBXNativeTarget "GateTrade" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB0000000000000000000003 /* Debug */,
+				AB0000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A90000000000000000000001 /* Project object */;
+}
