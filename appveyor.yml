@@ -1,0 +1,7 @@
+version: 1.0.{build}
+image: macos-sequoia
+build_script:
+  - bash appveyor_build.sh
+artifacts:
+  - path: GateTrade.ipa
+    name: GateTrade
