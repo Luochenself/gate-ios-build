@@ -10,7 +10,6 @@
 		A10000000000000000000001 /* GateTradeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* GateTradeApp.swift */; };
 		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* ContentView.swift */; };
 		A10000000000000000000003 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Theme.swift */; };
-		A10000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* Assets.xcassets */; };
 		A10000000000000000000005 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* KeychainStore.swift */; };
 		A10000000000000000000006 /* GatePrivateClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* GatePrivateClient.swift */; };
 		A10000000000000000000007 /* GatePriceWS.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* GatePriceWS.swift */; };
@@ -30,7 +29,6 @@
 		A20000000000000000000001 /* GateTradeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GateTradeApp.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		A20000000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000005 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* GatePrivateClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatePrivateClient.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* GatePriceWS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GatePriceWS.swift; sourceTree = "<group>"; };
@@ -86,7 +84,6 @@
 				A20000000000000000000013 /* PositionHistoryView.swift */,
 				A2000000000000000000000B /* SettingsView.swift */,
 				A20000000000000000000011 /* chart.html */,
-				A20000000000000000000004 /* Assets.xcassets */,
 				A2000000000000000000000E /* Info.plist */,
 			);
 			path = GateTrade;
@@ -159,7 +156,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000000000000000000004 /* Assets.xcassets in Resources */,
 				A10000000000000000000010 /* chart.html in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -227,8 +223,6 @@
 		AB0000000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -259,8 +253,6 @@
 		AB0000000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
