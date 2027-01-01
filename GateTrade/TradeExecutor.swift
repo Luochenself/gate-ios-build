@@ -92,7 +92,7 @@ final class TradeExecutor: ObservableObject {
                 .filter { $0.contract == contract }
                 .reduce(0.0) { $0 + abs(Double($1.size) * mult * markForValue) }
 
-            func imRate(forNotional notional: Double) -> Double {
+            func computeImRate(forNotional notional: Double) -> Double {
                 let base = 1.0 / effectiveLeverage
                 guard !tiers.isEmpty else { return base }
                 let exposure = existingNotional + max(0, notional)
@@ -104,7 +104,7 @@ final class TradeExecutor: ObservableObject {
             // 预留 0.5% 安全垫给下单瞬间价格跳动与费用取整，不贴着 100% 可用余额下单。
             let safety = 0.995
             let requestedMargin = freshAvailable * pct / 100.0
-            var imRate = imRate(forNotional: 0)
+            var imRate = computeImRate(forNotional: 0)
             var notionalBudget = 0.0
             for _ in 0..<4 {
                 let costRate = imRate + liqFeeRate + openFeeRate
@@ -113,7 +113,7 @@ final class TradeExecutor: ObservableObject {
                 let maxPositionMargin = maxNotional * imRate
                 let positionMargin = min(requestedMargin, maxPositionMargin)
                 notionalBudget = positionMargin / imRate
-                imRate = imRate(forNotional: notionalBudget)
+                imRate = computeImRate(forNotional: notionalBudget)
             }
             let orderSize = max(0, Int((notionalBudget / unitNotional).rounded(.down)))
             guard orderSize > 0 else {
