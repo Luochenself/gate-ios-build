@@ -9,7 +9,9 @@ struct VelaChartView: UIViewRepresentable {
     var quoteTime: TimeInterval = 0
     var positionLevels: [ChartPositionLevel] = []
     var isDark: Bool = false
+    var reloadToken: Int = 0
     var onReady: () -> Void = {}
+    var onDataState: (String) -> Void = { _ in }
     var onError: (String) -> Void = { _ in }
 
     private static let darkBackground = UIColor(red: 15.0 / 255.0, green: 19.0 / 255.0, blue: 24.0 / 255.0, alpha: 1.0)
@@ -73,6 +75,7 @@ struct VelaChartView: UIViewRepresentable {
         private var currentDark: Bool?
         private var lastSentQuoteTime: TimeInterval = 0
         private var lastSentPositionLevels: [ChartPositionLevel] = []
+        private var lastReloadToken = 0
 
         init(_ parent: VelaChartView) {
             self.parent = parent
@@ -105,6 +108,11 @@ struct VelaChartView: UIViewRepresentable {
         }
 
         func sync(_ webView: WKWebView, contract: String, timeframe: String, livePrice: Double, positionLevels: [ChartPositionLevel], isDark: Bool) {
+            if parent.reloadToken != lastReloadToken {
+                lastReloadToken = parent.reloadToken
+                load(in: webView, contract: contract, timeframe: timeframe, isDark: isDark)
+                return
+            }
             guard loaded else { return }
             if currentDark != isDark {
                 currentDark = isDark
@@ -173,6 +181,10 @@ struct VelaChartView: UIViewRepresentable {
                 if let timeframe = body["timeframe"] as? String {
                     currentTimeframe = Self.sanitize(timeframe)
                 }
+            case "data":
+                if let state = body["state"] as? String, !state.isEmpty {
+                    parent.onDataState(state)
+                }
             case "error":
                 parent.onError((body["message"] as? String) ?? "图表脚本错误")
             default:
@@ -220,6 +232,8 @@ struct VelaChartCard: View {
 
     @State private var timeframe = "60"
     @State private var ready = false
+    @State private var dataState = "loading"
+    @State private var reloadToken = 0
     @State private var errorText: String?
 
     private struct TimeframeOption: Identifiable {
@@ -281,9 +295,14 @@ struct VelaChartCard: View {
                     quoteTime: session.prices.timestamp(for: session.selectedContract.rawValue),
                     positionLevels: chartPositionLevels,
                     isDark: isDark,
+                    reloadToken: reloadToken,
                     onReady: {
                         ready = true
                         errorText = nil
+                    },
+                    onDataState: { state in
+                        dataState = state
+                        if state == "loaded" { errorText = nil }
                     },
                     onError: { message in
                         errorText = message
@@ -292,13 +311,35 @@ struct VelaChartCard: View {
                 .frame(height: chartHeight)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-                if !ready {
+                if !ready || dataState == "loading" {
                     VStack(spacing: 8) {
                         ProgressView()
                             .tint(isDark ? Color.white.opacity(0.8) : AppTheme.textSecondary)
-                        Text("图表加载中…")
+                        Text(ready ? "K线加载中…" : "图表加载中…")
                             .font(.caption)
                             .foregroundStyle(isDark ? Color.white.opacity(0.72) : AppTheme.textSecondary)
+                    }
+                    .allowsHitTesting(false)
+                } else if dataState == "empty" {
+                    VStack(spacing: 6) {
+                        Text("K线加载较慢，正在自动重试…")
+                            .font(.caption)
+                            .foregroundStyle(isDark ? Color.white.opacity(0.72) : AppTheme.textSecondary)
+                        Button {
+                            dataState = "loading"
+                            reloadToken += 1
+                        } label: {
+                            Text("重新加载")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 6)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(AppTheme.accentTint)
+                                )
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
