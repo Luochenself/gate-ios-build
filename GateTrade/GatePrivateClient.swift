@@ -10,6 +10,30 @@ struct GateContractSpec: Sendable {
     let markPrice: Double
 }
 
+struct GateRequestError: LocalizedError {
+    let statusCode: Int
+    let label: String
+    let detail: String
+    let userMessage: String
+
+    var errorDescription: String? { userMessage }
+}
+
+struct GateLeverageInfo {
+    let marginMode: String
+    let leverage: Double
+    let leverageMax: Double
+    let positionMode: String
+    let size: Double
+    let value: Double
+}
+
+struct GateRiskTier {
+    let riskLimit: Double
+    let initialRate: Double
+    let leverageMax: Double
+}
+
 actor GatePrivateClient {
     private let apiKey: String
     private let apiSecret: String
@@ -86,7 +110,7 @@ actor GatePrivateClient {
                     mode: (row["mode"] as? String) ?? "single",
                     size: size,
                     entryPrice: Self.d(row["entry_price"]),
-                    leverage: Self.d(row["leverage"]),
+                    leverage: Self.effectiveLeverage(from: row),
                     liqPrice: Self.d(row["liq_price"]),
                     margin: margin,
                     unrealisedPnl: upnl,
@@ -125,12 +149,137 @@ actor GatePrivateClient {
         try await contractSpec(contract).multiplier
     }
 
-    func setLeverage(contract: String, leverage: Double) async throws {
-        _ = try await requestJSON(
-            method: "POST",
-            path: "/futures/\(settle)/positions/\(contract)/leverage",
-            query: ["leverage": String(format: "%g", leverage)]
+    /// 查询当前仓位的保证金模式（cross/isolated）与实际杠杆；未持仓时 Gate 也返回默认保证金模式和杠杆。
+    func fetchPositionLeverageInfo(contract: String, direction: TradeDirection? = nil) async throws -> GateLeverageInfo? {
+        let json = try await requestJSON(method: "GET", path: "/futures/\(settle)/positions/\(contract)")
+        let rows = Self.extractRows(json)
+        let wantedMode: String? = direction.map { $0 == .long ? "dual_long" : "dual_short" }
+        let matching = rows.filter { r in
+            guard let m = wantedMode, (r["mode"] as? String) == "dual_long" || (r["mode"] as? String) == "dual_short" else { return true }
+            return (r["mode"] as? String) == m
+        }
+        let pool = matching.isEmpty ? rows : matching
+        guard let row = pool.first(where: { Int(Self.d($0["size"])) != 0 }) ?? pool.first else { return nil }
+        let marginMode = Self.marginMode(from: row)
+        let lev = Self.effectiveLeverage(from: row)
+        return GateLeverageInfo(
+            marginMode: marginMode,
+            leverage: lev > 0 ? lev : 10,
+            leverageMax: Self.d(row["leverage_max"]),
+            positionMode: (row["mode"] as? String) ?? "single",
+            size: Self.d(row["size"]),
+            value: Self.d(row["value"])
         )
+    }
+
+    /// 按指定保证金模式设置杠杆，绝不把全仓误切成逐仓：
+    /// - 新接口 set_leverage 传 margin_mode=isolated|cross + leverage；
+    /// - 旧接口回退：全仓传 leverage=0&cross_leverage_limit，逐仓传 leverage。
+    /// 返回 Gate 实际生效的杠杆和当前允许的最大杠杆。
+    @discardableResult
+    func setLeverage(
+        contract: String,
+        leverage: Double,
+        marginMode: String,
+        positionMode: String = "single"
+    ) async throws -> (leverage: Double, leverageMax: Double, marginMode: String) {
+        let target = max(1, leverage)
+        let fmt = String(format: "%g", target)
+        let mode = marginMode == "isolated" ? "isolated" : "cross"
+        var query: [String: String] = ["leverage": fmt, "margin_mode": mode]
+        if positionMode == "dual_long" || positionMode == "dual_short" {
+            query["dual_side"] = positionMode
+        }
+
+        do {
+            let json = try await requestJSON(method: "POST", path: "/futures/\(settle)/positions/\(contract)/set_leverage", query: query)
+            return Self.parseLeverageRow(json, fallbackMode: mode, fallbackLeverage: target)
+        } catch {
+            let legacyQuery: [String: String]
+            if mode == "cross" {
+                legacyQuery = ["leverage": "0", "cross_leverage_limit": fmt]
+            } else {
+                legacyQuery = ["leverage": fmt]
+            }
+            let json = try await requestJSON(method: "POST", path: "/futures/\(settle)/positions/\(contract)/leverage", query: legacyQuery)
+            return Self.parseLeverageRow(json, fallbackMode: mode, fallbackLeverage: target)
+        }
+    }
+
+    /// 查询账户在该合约上的真实 taker 成交费率（开仓成交费率），与强平费率区分。
+    func fetchUserTakerFeeRate(contract: String) async throws -> Double {
+        let json = try await requestJSON(method: "GET", path: "/futures/\(settle)/fee", query: ["contract": contract])
+        if let map = json as? [String: Any] {
+            if let row = map[contract] as? [String: Any] {
+                let fee = Self.d(row["taker_fee"])
+                if fee > 0 { return fee }
+            }
+            let direct = Self.d(map["taker_fee"])
+            if direct > 0 { return direct }
+        }
+        return 0
+    }
+
+    /// 查询合约风险限额档位，用于在仓位价值变大跨档时匹配更高的 initial_rate，防止保证金率跳变。
+    func fetchRiskLimitTiers(contract: String) async throws -> [GateRiskTier] {
+        let json = try await requestJSON(method: "GET", path: "/futures/\(settle)/risk_limit_tiers", query: ["contract": contract])
+        var tiers: [GateRiskTier] = []
+        for row in Self.extractRows(json) {
+            let limit = Self.d(row["risk_limit"])
+            let rate = Self.d(row["initial_rate"])
+            guard limit > 0, rate > 0 else { continue }
+            tiers.append(GateRiskTier(riskLimit: limit, initialRate: rate, leverageMax: Self.d(row["leverage_max"])))
+        }
+        return tiers.sorted { $0.riskLimit < $1.riskLimit }
+    }
+
+    private static func marginMode(from row: [String: Any]) -> String {
+        if let raw = (row["pos_margin_mode"] as? String)?.lowercased(), raw == "cross" || raw == "isolated" {
+            return raw
+        }
+        return d(row["leverage"]) == 0 ? "cross" : "isolated"
+    }
+
+    private static func effectiveLeverage(from row: [String: Any]) -> Double {
+        let leverField = d(row["lever"])
+        if leverField > 0 { return leverField }
+        let isolatedLev = d(row["leverage"])
+        if isolatedLev > 0 { return isolatedLev }
+        let crossLev = d(row["cross_leverage_limit"])
+        if crossLev > 0 { return crossLev }
+        return 0
+    }
+
+    private static func parseLeverageRow(
+        _ json: Any,
+        fallbackMode: String,
+        fallbackLeverage: Double
+    ) -> (leverage: Double, leverageMax: Double, marginMode: String) {
+        let rows = extractRows(json)
+        guard let row = rows.first else { return (fallbackLeverage, 0, fallbackMode) }
+        let mode = marginMode(from: row)
+        var lev = effectiveLeverage(from: row)
+        if lev <= 0 { lev = fallbackLeverage }
+        return (lev, d(row["leverage_max"]), mode)
+    }
+
+    /// 解析 Gate 报错 `margin X while available Y` 中的需要保证金与可用保证金数值。
+    static func parseMarginAvailable(detail: String) -> (need: Double, available: Double)? {
+        let pattern = #"margin\s+([0-9]+(?:\.[0-9]+)?)\s+while\s+available\s+([0-9]+(?:\.[0-9]+)?)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
+        let nsRange = NSRange(detail.startIndex..., in: detail)
+        guard let match = regex.firstMatch(in: detail, range: nsRange),
+              let r1 = Range(match.range(at: 1), in: detail),
+              let r2 = Range(match.range(at: 2), in: detail),
+              let need = Double(detail[r1]),
+              let available = Double(detail[r2])
+        else { return nil }
+        return (need, available)
+    }
+
+    // 兼容旧调用签名
+    func setLeverage(contract: String, leverage: Double) async throws {
+        _ = try await setLeverage(contract: contract, leverage: leverage, marginMode: "cross")
     }
 
     @discardableResult
@@ -439,7 +588,14 @@ actor GatePrivateClient {
             throw GateTradeError.message("无 HTTP 响应")
         }
         if !(200...299).contains(http.statusCode) {
-            throw GateTradeError.message(Self.friendlyError(statusCode: http.statusCode, data: data))
+            var label = ""
+            var detail = ""
+            if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                label = (obj["label"] as? String) ?? ""
+                detail = (obj["message"] as? String) ?? (obj["detail"] as? String) ?? ""
+            }
+            let message = Self.friendlyError(statusCode: http.statusCode, data: data)
+            throw GateRequestError(statusCode: http.statusCode, label: label, detail: detail, userMessage: message)
         }
         if data.isEmpty { return [:] }
         return try JSONSerialization.jsonObject(with: data, options: [])
@@ -461,9 +617,11 @@ actor GatePrivateClient {
                let match = regex.firstMatch(in: detail, range: NSRange(detail.startIndex..., in: detail)),
                let needRange = Range(match.range(at: 1), in: detail),
                let availRange = Range(match.range(at: 2), in: detail) {
-                let need = String(detail[needRange])
-                let available = String(detail[availRange])
-                return "Gate 拒绝开仓：保证金不足。本次需要 \(need) U，合约账户当前可用 \(available) U。请确认资金已划转回合约账户，或调低保证金占比/杠杆。"
+                let needRaw = String(detail[needRange])
+                let availableRaw = String(detail[availRange])
+                let needText = Double(needRaw).map { String(format: "%.2f", $0) } ?? needRaw
+                let availableText = Double(availableRaw).map { String(format: "%.2f", $0) } ?? availableRaw
+                return "Gate 拒绝开仓：保证金不足。本次需要 \(needText) U，合约账户当前可用 \(availableText) U。请确认资金已划转回合约账户，或调低保证金占比/杠杆。"
             }
             return "Gate 拒绝开仓：合约账户可用保证金不足" + (detail.isEmpty ? "" : "（\(detail)）")
         }
@@ -476,7 +634,11 @@ actor GatePrivateClient {
 
     private static func extractRows(_ json: Any) -> [[String: Any]] {
         if let arr = json as? [[String: Any]] { return arr }
-        if let obj = json as? [String: Any], let arr = obj["data"] as? [[String: Any]] { return arr }
+        if let obj = json as? [String: Any] {
+            if let arr = obj["data"] as? [[String: Any]] { return arr }
+            if let row = obj["data"] as? [String: Any] { return [row] }
+            return [obj]
+        }
         return []
     }
 

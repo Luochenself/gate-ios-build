@@ -26,6 +26,7 @@ final class TradingSession: ObservableObject {
     private var multiplierCache: [String: Double] = [:]
     /// 各合约的 Gate taker_fee_rate（从合约接口读取，用于与 Gate 一致的初始保证金/手续费预留计算）。
     @Published private var takerFeeRates: [String: Double] = [:]
+    @Published private var openFeeRates: [String: Double] = [:]
 
     private enum PrefKey {
         static let leverage = "gatetrade.leverage"
@@ -71,14 +72,16 @@ final class TradingSession: ObservableObject {
     var hasCredentials: Bool { credentials?.isReady == true }
 
     /// 保证金占用严格按「可用保证金」计算，不使用账户总权益。
-    /// 与 Gate 一致：初始保证金 = 仓位价值 / 杠杆 + 仓位价值 × taker_fee_rate（预留平仓手续费）。
-    /// 因此仓位保证金上限 = 可用余额 / (1 + 杠杆 × taker_fee_rate)。
+    /// 与 Gate 官方「订单起始保证金要求」一致：订单价值 × (1/杠杆 + 强平费率 + 成交费率)，
+    /// 外加 0.5% 价格/取整安全垫；这里返回的是仓位起始保证金部分（订单价值/杠杆）。
     var marginUSDT: Double {
         let available = max(0, monitor.account.available)
         let requested = available * marginPercent / 100.0
         guard available > 0, leverage > 0 else { return requested }
-        let feeRate = takerFeeRates[selectedContract.rawValue] ?? 0
-        let feeSafe = feeRate > 0 ? available / (1.0 + leverage * feeRate) : available
+        let liqFee = takerFeeRates[selectedContract.rawValue] ?? 0
+        let openFee = openFeeRates[selectedContract.rawValue] ?? liqFee
+        let costRate = 1.0 / leverage + liqFee + openFee
+        let feeSafe = costRate > 0 ? (available * 0.995 / costRate) / leverage : available
         return min(requested, feeSafe)
     }
 
@@ -159,7 +162,7 @@ final class TradingSession: ObservableObject {
 
     /// 获取合约张数乘数（quanto_multiplier），用于把价格差换算成 USDT 盈亏；带本地缓存。
     func contractMultiplier(for contract: String) async -> Double {
-        if let cached = multiplierCache[contract], takerFeeRates[contract] != nil { return cached }
+        if let cached = multiplierCache[contract], takerFeeRates[contract] != nil, openFeeRates[contract] != nil { return cached }
         guard let credentials else { return multiplierCache[contract] ?? 0 }
         let client = GatePrivateClient(credentials: credentials)
         guard let spec = try? await client.contractSpec(contract), spec.multiplier > 0 else {
@@ -169,6 +172,8 @@ final class TradingSession: ObservableObject {
         if spec.takerFeeRate > 0 {
             takerFeeRates[contract] = spec.takerFeeRate
         }
+        let userTaker = (try? await client.fetchUserTakerFeeRate(contract: contract)) ?? 0
+        openFeeRates[contract] = userTaker > 0 ? userTaker : spec.takerFeeRate
         return spec.multiplier
     }
 
